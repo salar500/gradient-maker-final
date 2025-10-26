@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Gradient Maker Final</title>
+
+<style>
+
+body {
+
+  font-family: 'Inter', sans-serif;
+
+  margin: 0; padding: 2rem;
+
+  display: flex; flex-direction: column; align-items: center;
+
+  background: #fafafa; color: #333;
+
+}
+
+h1 { text-align: center; margin-bottom: 1rem; }
+
+.controls, .preset-controls, .favorites { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+
+input[type="color"] { width: 50px; height: 50px; border-radius: 6px; cursor: pointer; transition: transform 0.2s; }
+
+input[type="color"]:hover { transform: scale(1.1); }
+
+select, input[type="range"], button, input[type="number"] { padding: 0.5rem 1rem; border-radius: 8px; border: none; cursor: pointer; font-size: 1rem; transition: transform 0.2s, background 0.2s; }
+
+button:hover, select:hover, input[type="range"]:hover { background: #ddd; transform: scale(1.05); }
+
+.preview { width: 100%; max-width: 400px; height: 200px; border-radius: 12px; margin-bottom: 1rem; border: 1px solid #ccc; transition: background 0.5s; }
+
+.output { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-bottom: 1rem; }
+
+.output input { width: 200px; text-align: center; }
+
+.preset-btn, .fav-btn { padding: 0.5rem; border-radius: 8px; cursor: pointer; background: #eee; transition: background 0.2s; }
+
+.preset-btn:hover, .fav-btn:hover { background: #ddd; }
+
+@media (max-width:600px) { .preview { height: 150px; } input[type="color"] { width: 40px; height: 40px; } input, button, select { width: 100%; font-size: 0.9rem; } }
+
+</style>
+
+</head>
+
+<body>
+
+<h1>Gradient Maker Final</h1>
+
+<div class="controls">
+
+  <label>Colors: <input type="number" id="numColors" min="2" max="5" value="3"></label>
+
+  <input type="color" id="color1" value="#FF6347">
+
+  <input type="color" id="color2" value="#47A1FF">
+
+  <input type="color" id="color3" value="#00FF00">
+
+  <input type="color" id="color4" value="#FFD700">
+
+  <input type="color" id="color5" value="#FF69B4">
+
+  <select id="gradientType"><option value="linear">Linear</option><option value="radial">Radial</option></select>
+
+  <label>Angle: <input type="range" id="angle" min="0" max="360" value="90"><span id="angleDisplay">90°</span></label>
+
+  <button id="generateBtn">Generate Gradient</button>
+
+  <button id="randomBtn">Random Gradient</button>
+
+  <button id="saveFavBtn">Save Favorite</button>
+
+  <button id="exportBtn">Export PNG</button>
+
+</div>
+
+<div class="preset-controls">
+
+  <p>Presets:</p>
+
+  <button class="preset-btn" data-colors="#FF5F6D,#FFC371">Sunset</button>
+
+  <button class="preset-btn" data-colors="#36D1DC,#5B86E5">Ocean</button>
+
+  <button class="preset-btn" data-colors="#FDBB2D,#22C1C3">Pastel</button>
+
+  <button class="preset-btn" data-colors="#FF00FF,#00FFFF">Neon</button>
+
+</div>
+
+<div class="preview" id="gradientPreview"></div>
+
+<div class="output">
+
+  <input type="text" id="cssCode" readonly>
+
+  <button id="copyBtn">Copy CSS</button>
+
+</div>
+
+<div class="favorites" id="favoritesContainer"></div>
+
+<script>
+
+const numColorsInput = document.getElementById('numColors');
+
+const colors = [document.getElementById('color1'),document.getElementById('color2'),document.getElementById('color3'),document.getElementById('color4'),document.getElementById('color5')];
+
+const gradientType = document.getElementById('gradientType');
+
+const angle = document.getElementById('angle');
+
+const angleDisplay = document.getElementById('angleDisplay');
+
+const generateBtn = document.getElementById('generateBtn');
+
+const randomBtn = document.getElementById('randomBtn');
+
+const saveFavBtn = document.getElementById('saveFavBtn');
+
+const exportBtn = document.getElementById('exportBtn');
+
+const preview = document.getElementById('gradientPreview');
+
+const cssCode = document.getElementById('cssCode');
+
+const presetBtns = document.querySelectorAll('.preset-btn');
+
+const favoritesContainer = document.getElementById('favoritesContainer');
+
+// Generate gradient
+
+function updateGradient() {
+
+  const n = parseInt(numColorsInput.value);
+
+  const activeColors = colors.slice(0,n).map(c => c.value);
+
+  const type = gradientType.value;
+
+  const angleValue = angle.value + 'deg';
+
+  let gradient = '';
+
+  if(type==='linear'){ gradient = `linear-gradient(${angleValue}, ${activeColors.join(', ')})`; }
+
+  else { gradient = `radial-gradient(circle, ${activeColors.join(', ')})`; }
+
+  preview.style.background = gradient;
+
+  cssCode.value = `background: ${gradient};`;
+
+  return gradient;
+
+}
+
+// Random color
+
+function getRandomColor(){ return '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'); }
+
+// Random gradient
+
+randomBtn.addEventListener('click', ()=>{
+
+  const n=parseInt(numColorsInput.value);
+
+  for(let i=0;i<n;i++) colors[i].value=getRandomColor();
+
+  updateGradient();
+
+});
+
+// Generate button
+
+generateBtn.addEventListener('click', updateGradient);
+
+// Angle
+
+angle.addEventListener('input', ()=>{ angleDisplay.textContent=angle.value+'°'; if(gradientType.value==='linear') updateGradient(); });
+
+// Inputs
+
+colors.forEach(c=>c.addEventListener('input', updateGradient));
+
+gradientType.addEventListener('input', updateGradient);
+
+numColorsInput.addEventListener('input', updateGradient);
+
+// Copy CSS
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+
+  cssCode.select(); document.execCommand('copy');
+
+  document.getElementById('copyBtn').textContent='Copied!';
+
+  setTimeout(()=>document.getElementById('copyBtn').textContent='Copy CSS',1000);
+
+});
+
+// Presets
+
+presetBtns.forEach(btn=>{ btn.addEventListener('click', ()=>{
+
+  const preset = btn.dataset.colors.split(',');
+
+  preset.forEach((c,i)=>{ if(colors[i]) colors[i].value=c; });
+
+  numColorsInput.value=preset.length; updateGradient();
+
+});});
+
+// Favorites
+
+function loadFavorites(){
+
+  const favs = JSON.parse(localStorage.getItem('gradients')||'[]');
+
+  favoritesContainer.innerHTML='';
+
+  favs.forEach((g,i)=>{
+
+    const btn = document.createElement('button');
+
+    btn.className='fav-btn';
+
+    btn.textContent=g.name || `Favorite ${i+1}`;
+
+    btn.style.background=g.css;
+
+    btn.addEventListener('click', ()=>{ preview.style.background=g.css; cssCode.value=`background: ${g.css};`});
+
+    favoritesContainer.appendChild(btn);
+
+  });
+
+}
+
+saveFavBtn.addEventListener('click', ()=>{
+
+  const favs = JSON.parse(localStorage.getItem('gradients')||'[]');
+
+  favs.push({ css: updateGradient(), name:`Gradient ${favs.length+1}` });
+
+  localStorage.setItem('gradients', JSON.stringify(favs));
+
+  loadFavorites();
+
+});
+
+// Export PNG
+
+exportBtn.addEventListener('click', ()=>{
+
+  const canvas = document.createElement('canvas');
+
+  canvas.width = 800; canvas.height = 400;
+
+  const ctx = canvas.getContext('2d');
+
+  const n = parseInt(numColorsInput.value);
+
+  const activeColors = colors.slice(0,n).map(c=>c.value);
+
+  const gradient = ctx.createLinearGradient(0,0,canvas.width,0);
+
+  activeColors.forEach((c,i)=> gradient.addColorStop(i/(activeColors.length-1),c));
+
+  ctx.fillStyle = gradient;
+
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  const link=document.createElement('a');
+
+  link.download='gradient.png';
+
+  link.href=canvas.toDataURL();
+
+  link.click();
+
+});
+
+// Load favorites on page load
+
+loadFavorites();
+
+// Initial render
+
+updateGradient();
+
+</script>
+
+</body>
+
+</html>
